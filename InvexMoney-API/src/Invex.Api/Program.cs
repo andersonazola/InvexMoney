@@ -8,6 +8,10 @@ using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Reflection;
+using System.Net.Http.Headers;
+using Invex.Services.Brapi;
+using Invex.Services.Interfaces;
+using Invex.Services.BancoCentral;
 
 
 
@@ -17,6 +21,7 @@ var builder = WebApplication.CreateBuilder(args);
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+builder.Services.AddSingleton(TimeProvider.System);
 
 //add servico de banco de dados
 builder.Services.AddDbContext<InvexContext>(options => options.UseSqlServer(builder.Configuration.GetConnectionString("InvexDb")));
@@ -27,6 +32,18 @@ builder.Services.AddScoped<IUsuarioApplication, UsuarioApplication>();
 
 // Add interfaces do banco
 builder.Services.AddScoped<IUsuarioRepository, UsuarioRepository>();
+
+// Add servico BrapiDev
+builder.Services.AddScoped<IBrapiService, BrapiService>();
+
+//Add servico Banco Central
+builder.Services.AddHttpClient<IBancoCentralService, BancoCentralService>();
+
+//Add sevice IA
+builder.Services.AddScoped<IAIService, AIService>();
+builder.Services.AddScoped<IRelatorioApplication, RelatorioApplication>();
+builder.Services.AddScoped<IRelatorioReposirory, RelatorioRepository>();
+builder.Services.AddSingleton(TimeProvider.System);
 
 builder.Services.AddControllers();
 
@@ -87,4 +104,6 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 app.Run();
+
+
 
